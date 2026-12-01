@@ -5,6 +5,14 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHED_BASE = "https://eliguli712.github.io/moling-atlas-mobile/"
+VISITORS = '<script defer src="https://live-orca.vercel.app/visitor-counts.js"></script>'
+ATLAS_VISITORS_STYLE = '''<style>
+body>.liveorca-counts {position:fixed; inset:auto auto 12px 12px; z-index:14;
+width:min(23rem,calc(100vw - 24px)); margin:0; padding:.4rem .6rem; color:var(--ink);
+background:var(--panel); border-color:var(--rule); box-shadow:0 2px 8px #19332822}
+body>.liveorca-counts:not([open]) {width:min(13rem,calc(100vw - 24px))}
+@media(max-width:900px){body>.liveorca-counts {bottom:calc(62px + env(safe-area-inset-bottom)); inset-inline-start:8px}}
+</style>'''
 
 
 def enhance_index(page, base=None):
@@ -55,6 +63,8 @@ def enhance_index(page, base=None):
               "function clipWorldDry30(){ctx.clip(pBase27(G.world,true),'evenodd');const coast=D.v27.coasts;if(coast?.water_r){coast._water27||=geom(coast.water_r);inverseClip30(ctx,pBase27(coast._water27,true))}")
     if base:
         patch("<head>", '<head><base href="' + base + '">')
+    else:
+        patch("<html><head>", '<html lang="zh-CN"><head>' + VISITORS + ATLAS_VISITORS_STYLE)
     return page
 
 
@@ -62,6 +72,18 @@ def apply_to_site(output):
     original = (output / "index.html").read_text(encoding="utf-8")
     (output / "index.html").write_text(enhance_index(original), encoding="utf-8")
     (output / "moling-atlas.html").write_text(enhance_index(original, PUBLISHED_BASE), encoding="utf-8")
+    for name in ("topology-v30.html", "static.html"):
+        page = output / name
+        html = page.read_text(encoding="utf-8")
+        header = re.search(r"<html\b[^>]*>(?:\s*<head[^>]*>)?", html, re.IGNORECASE)
+        if not header:
+            raise ValueError("Atlas HTML start tag missing: " + name)
+        position = header.end()
+        if name == "topology-v30.html":
+            topology_style = '<style>body>.liveorca-counts{position:fixed;bottom:.6rem;right:.6rem;margin:0;padding:.4rem .6rem;z-index:16;min-width:13rem;background:#f8f5e8}</style>'
+        else:
+            topology_style = ""
+        page.write_text(html[:position] + VISITORS + topology_style + html[position:], encoding="utf-8")
     sw = output / "sw.js"
     sw.write_text(sw.read_text(encoding="utf-8").replace("moling-mobile-v30-r3", "moling-mobile-v30-r4"), encoding="utf-8")
     for asset in ("coastal-evidence.js", "coastal-evidence.json", "coastal-evidence.md"):
