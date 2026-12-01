@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy.yml'
-      - 'scripts/mirror_public.py'
+      - 'scripts/**'
+      - 'enhancements/**'
       - 'asset-manifest.json'
       - 'asset-manifest-v23.json'
       - 'asset-manifest-v24.json'

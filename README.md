@@ -1,6 +1,12 @@
-# Moling Atlas v30 · r3
+# Moling Atlas v30 · r4
 
 Atlas: https://eliguli712.github.io/moling-atlas-mobile/
+
+The map opens on the globe. The globe flight rotates and zooms to Jiankang, and holding a map position zooms to that region. The ocean view uses a rectangular cylindrical equal-area map on the WGS84 authalic sphere, with central longitude 154° E and standard parallels at 30° N/S. Scale and shape still vary with latitude.
+
+City route planning operates on modeled adjacent stations and explicitly connected walking links. The displayed length is a station-to-station geometric estimate and contains no timetable or operating assumptions. Administrative links open the existing dated regional data and distinguish modeled boundaries from confirmed locations. New Pearl River and Jiangsu evidence points appear in the water and ecology panel.
+
+Build `python3 scripts/mirror_public.py` to verify the pinned v30-r3 base and apply the published source overlay. The output `site/moling-atlas.html` is downloadable and uses the public Atlas for its online assets. The existing v30 offline archive remains separately available.
 
 The map, interactive topology and SVG/PDF exports share circular two-arrow interchange symbols and the same 671 transfer nodes. All 191 capital services, 2052 nodes and existing stop order are retained. River footprints are clipped outside lakes and sea in all 262 topology networks.
 

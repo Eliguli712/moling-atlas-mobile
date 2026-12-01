@@ -6,6 +6,7 @@ from pathlib import Path,PurePosixPath
 from urllib.request import Request,urlopen
 from urllib.parse import quote
 from zipfile import ZipFile
+from enhance_atlas import apply_to_site
 import json,time
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'site'
@@ -43,6 +44,7 @@ def main():
         if archive.testzip():raise ValueError('Web HTML archive CRC mismatch')
         for entry in manifest['files']:
             if entry['path'].endswith('.html'):save(entry,archive.read(entry['path']))
+    apply_to_site(OUT)
     (OUT/'.nojekyll').write_text('')
     print('Built',len(manifest['files']),'verified v30-r3 assets')
 if __name__=='__main__':main()
