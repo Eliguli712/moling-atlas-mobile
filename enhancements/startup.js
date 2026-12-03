@@ -31,11 +31,43 @@ function nqLoadPack31(source, symbol) {
  return NQ_PACKS31.get(source);
 }
 
-function nqAsset31(group, name) {
- const [source, symbol] = NQ_PACK_INDEX31[group][name];
- return NQ_FIRST_FRAME31.then(() => nqLoadPack31(source, symbol)).then(pack => {
-  const encoded = pack[name];
-  if (!encoded) throw Error('缺少资料：' + name);
-  return nqDecodeAsset(encoded, name);
+const NQ_CITY_REQUESTS31=new Map();
+const ATLAS_MOLING_HOSTS31={
+ 'moling-atlas-mobile.vercel.app':'https://eliguli712.github.io/moling-atlas-mobile/',
+ 'eliguli712.github.io':'https://moling-atlas-mobile.vercel.app/'
+};
+async function nqCityFile31(shard,checksum){
+ const official=ATLAS_MOLING_HOSTS31[location.hostname];
+ const sources=[new URL(shard,document.baseURI)];
+ if(official)sources.push(new URL(shard,official));
+ for(const source of sources){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),16000);
+  try{
+   const response=await fetch(source,{signal:controller.signal});
+   if(!response.ok)continue;
+   const encoded=await response.text();
+   if(!crypto.subtle)continue;
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(encoded));
+   const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+   if(hash===checksum)return encoded;
+  }catch(error){
+   // A missing or interrupted city download can be retried on its official mirror.
+  }finally{clearTimeout(timer);}
+ }
+ throw Error('未能获取校验通过的城市资料');
+}
+
+function nqAsset31(group,name){
+ const [source,symbol,shard,checksum]=NQ_PACK_INDEX31[group][name];
+ return NQ_FIRST_FRAME31.then(async()=>{
+  let encoded;
+  if(shard&&location.protocol!=='file:'){
+   if(!NQ_CITY_REQUESTS31.has(shard))NQ_CITY_REQUESTS31.set(shard,nqCityFile31(shard,checksum).finally(()=>NQ_CITY_REQUESTS31.delete(shard)));
+   try{encoded=await NQ_CITY_REQUESTS31.get(shard);}catch(error){}
+  }
+  if(!encoded)encoded=(await nqLoadPack31(source,symbol))[name];
+  if(!encoded)throw Error('缺少资料：'+name);
+  return nqDecodeAsset(encoded,name);
  });
 }

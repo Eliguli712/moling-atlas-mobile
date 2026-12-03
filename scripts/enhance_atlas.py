@@ -1,5 +1,6 @@
 """Apply the readable interaction overlay to the verified v30-r3 HTML."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import re
 import shutil
@@ -46,8 +47,16 @@ def asset_index(output):
             prefix = f"globalThis.{symbol}="
             if not text.startswith(prefix):
                 raise ValueError(f"Unexpected atlas data pack {relative}")
-            for name in json.loads(text[len(prefix):].removesuffix(";")):
-                files[name] = [relative, symbol]
+            decoded = json.loads(text[len(prefix):].removesuffix(";"))
+            shards = output / "data/city-v31"
+            shards.mkdir(exist_ok=True)
+            for name, encoded in decoded.items():
+                key = sha256(name.encode()).hexdigest()[:16]
+                data = encoded.encode("ascii")
+                checksum = sha256(data).hexdigest()
+                shard = f"{group}-{key}-{checksum[:12]}.txt"
+                (shards / shard).write_bytes(data)
+                files[name] = [relative, symbol, f"data/city-v31/{shard}", checksum]
     return result
 
 
@@ -115,7 +124,13 @@ async function nqDecodeAsset(encoded){
             return pinv(k[0],k[1]);
           }""")
     patch("||PROJ==='eqc'?'eq':PROJ==='eqe'", "||PROJ==='eqc'||PROJ==='cea'?'eq':PROJ==='eqe'")
-    patch("./sw.js?v=30-r3", "./sw.js?v=30-r5")
+    patch("cmsg('城市数据未能加载（可重新打开页面或使用互动网址）：'+err)",
+          """cmsg('城市数据暂未加载。');
+const message=$('cmsg'),retry=document.createElement('button');
+retry.type='button';retry.textContent='重新加载此城市';retry.className='btn';
+message.title=String(err);message.append(' ',retry);
+retry.addEventListener('click',()=>openCity(k,tab,focusIndex),{once:true})""")
+    patch("./sw.js?v=30-r3", "./sw.js?v=30-r6")
 
     code = "\n".join((ROOT / "enhancements" / name).read_text(encoding="utf-8")
                      for name in ["routing.js", "interface.js"])
@@ -158,7 +173,7 @@ def apply_to_site(output):
             topology_style = ""
         page.write_text(html[:position] + VISITORS + topology_style + html[position:], encoding="utf-8")
     sw = output / "sw.js"
-    worker = sw.read_text(encoding="utf-8").replace("moling-mobile-v30-r3", "moling-mobile-v30-r4")
+    worker = sw.read_text(encoding="utf-8").replace("moling-mobile-v30-r3", "moling-mobile-v30-r6")
     original_fetch = "if(rel.startsWith('data/v28')||rel.startsWith('data/v28'))"
     worker = worker.replace(original_fetch, "if(rel.startsWith('data/v28')||alignment)")
     worker = worker.replace("if(!CORE.includes(rel))return;", "const alignment=/^terrain-track-alignments\/[\w-]+\.json$/.test(rel);if(!CORE.includes(rel)&&!alignment)return;")
