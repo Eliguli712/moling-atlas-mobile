@@ -7,6 +7,7 @@ from urllib.request import Request,urlopen
 from urllib.parse import quote
 from zipfile import ZipFile
 from enhance_atlas import apply_to_site
+from publish_curved_topology import publish_curved_topology
 import json,time
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'site'
@@ -45,6 +46,7 @@ def main():
         for entry in manifest['files']:
             if entry['path'].endswith('.html'):save(entry,archive.read(entry['path']))
     apply_to_site(OUT)
+    publish_curved_topology(OUT)
     (OUT/'.nojekyll').write_text('')
     print('Built',len(manifest['files']),'verified v30-r3 assets')
 if __name__=='__main__':main()
