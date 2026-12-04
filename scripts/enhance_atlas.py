@@ -31,6 +31,7 @@ html.atlas-starting:not(.ready):not(.jsfail) #atlas-startup31 {
   gap:1rem;background:#edf1ea;color:#253c36;font:17px system-ui,sans-serif;
 }
 #atlas-startup31 a {color:#215946;min-height:44px;display:grid;align-items:center;text-underline-offset:.2em}
+#cmsg > .city-load-retry31 {pointer-events:auto;min-height:44px;touch-action:manipulation}
 </style><script>document.documentElement.classList.add('atlas-starting');</script>"""
 STARTUP_PANEL = ('<section id="atlas-startup31" aria-label="打开秣陵地图">'
                  '<span role="status">正在打开秣陵地图…</span>'
@@ -127,7 +128,7 @@ async function nqDecodeAsset(encoded){
     patch("cmsg('城市数据未能加载（可重新打开页面或使用互动网址）：'+err)",
           """cmsg('城市数据暂未加载。');
 const message=$('cmsg'),retry=document.createElement('button');
-retry.type='button';retry.textContent='重新加载此城市';retry.className='btn';
+retry.type='button';retry.textContent='重新加载此城市';retry.className='btn city-load-retry31';
 message.title=String(err);message.append(' ',retry);
 retry.addEventListener('click',()=>openCity(k,tab,focusIndex),{once:true})""")
     patch("./sw.js?v=30-r3", "./sw.js?v=30-r6")
